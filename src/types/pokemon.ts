@@ -73,4 +73,5 @@ export interface MarketInsight {
   predictedValue: number;
   growthRate: number;
   tags: string[];
+  imageUrl?: string;
 }

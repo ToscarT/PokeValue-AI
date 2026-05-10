@@ -165,15 +165,18 @@ export async function searchCard(query: string): Promise<AnalysisResult> {
 
 export async function getWeeklyInsights(): Promise<MarketInsight[]> {
   const prompt = `
-    Generate 4 trending Pokémon card or sealed product investment insights for this week.
+    Generate 12 trending Pokémon card or sealed product investment insights for this week.
     Use real-time market data from eBay, TCGPlayer, and PriceCharting.
     Include current value, predicted value (1 year), and growth rate.
+    Provide a valid, high-quality 'imageUrl' for each item. 
+    STRONGLY PREFER direct image links from 'images.pokemontcg.io' for cards or high-resolution eBay/Amazon image links for sealed products. 
+    Ensure the links are direct image files (ending in .png, .jpg, .jpeg).
     Focus on items that are currently increasing in value.
     Return as an array of objects.
   `;
 
   const response = await ai.models.generateContent({
-    model: "gemini-1.5-flash",
+    model: "gemini-3.1-pro-preview",
     contents: prompt,
     config: {
       responseMimeType: "application/json",
@@ -190,8 +193,9 @@ export async function getWeeklyInsights(): Promise<MarketInsight[]> {
             predictedValue: { type: Type.NUMBER },
             growthRate: { type: Type.NUMBER },
             tags: { type: Type.ARRAY, items: { type: Type.STRING } },
+            imageUrl: { type: Type.STRING },
           },
-          required: ["id", "title", "type", "description", "currentValue", "predictedValue", "growthRate", "tags"],
+          required: ["id", "title", "type", "description", "currentValue", "predictedValue", "growthRate", "tags", "imageUrl"],
         },
       } as any,
       tools: [{ googleSearch: {} }],
@@ -208,18 +212,20 @@ export interface ReleaseInfo {
   releaseDate: string;
   description: string;
   notableCards: string[];
+  imageUrl?: string;
 }
 
 export async function getFutureSets(): Promise<ReleaseInfo[]> {
   const prompt = `
     Provide a list of the next 5 upcoming Pokémon TCG set releases.
     Include the set name, confirmed or estimated release date, a brief description, and 3 notable cards or themes expected in the set.
+    Include a valid 'imageUrl' which should be a direct link to the set's booster box or logo (e.g. from a public TCG news site or official source).
     Use real-world information found via search.
     Return as an array of objects.
   `;
 
   const response = await ai.models.generateContent({
-    model: "gemini-1.5-flash",
+    model: "gemini-3.1-pro-preview",
     contents: prompt,
     config: {
       responseMimeType: "application/json",
@@ -232,8 +238,9 @@ export async function getFutureSets(): Promise<ReleaseInfo[]> {
             releaseDate: { type: Type.STRING },
             notableCards: { type: Type.ARRAY, items: { type: Type.STRING } },
             description: { type: Type.STRING },
+            imageUrl: { type: Type.STRING },
           },
-          required: ["setName", "releaseDate", "description", "notableCards"],
+          required: ["setName", "releaseDate", "description", "notableCards", "imageUrl"],
         },
       } as any,
       tools: [{ googleSearch: {} }],
