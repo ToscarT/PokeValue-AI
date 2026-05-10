@@ -1,0 +1,12 @@
+{
+  "name": "PokéValue AI",
+  "description": "AI-powered Pokémon card identification, grading, fake detection, and investment ROI analysis.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "Image Recognition",
+    "Predictive Modeling",
+    "Real-time Market Data"
+  ]
+}
